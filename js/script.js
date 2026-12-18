@@ -4,7 +4,7 @@ const menu = document.querySelector('.menu');
 const maxAmountOfCards = 18;
 let firstCard, secondCard, amountOfCards = 6, cardCounter = 0, turnsCounter = 0;
 let isLockedForTurning = false;
-let timerInterval, start;
+let timerInterval, start, flipBackTimeout;
 
 function changeMenuVisibility(t) {
     t.classList.toggle('change');
@@ -51,6 +51,8 @@ function loadCards() {
     if (timerInterval) {
         stopTimer();
     }
+    clearTimeout(flipBackTimeout);
+    resetCards();
     setDefaultValues();
     const cardRange = range(1, maxAmountOfCards);
     shuffleArray(cardRange);
@@ -119,7 +121,7 @@ const removeClickEventListener = () => {
 
 const flipToBack = () => {
     isLockedForTurning = true;
-    setTimeout(() => {
+    flipBackTimeout = setTimeout(() => {
         firstCard.classList.remove('is_flipped');
         secondCard.classList.remove('is_flipped');
         resetCards();
