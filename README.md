@@ -1,32 +1,30 @@
-# Pair Up - Memory Card Game
+# Pair Up
 
-## Overview
+Memory card game built with HTML, CSS and JavaScript. [Play it here](https://kuimetra.github.io/PairUp/).
 
-"Pair Up" is an engaging and colorful memory card game designed to test and improve your memory skills. The game is
-played on a simple and intuitive interface that can be accessed through a web browser. Play
-it [here](https://kuimetra.github.io/PairUp/).
+## How to play
 
-## Gameplay
+Flip two cards at a time. If they match, they stay face up; if not, they flip back after a second. Find all pairs in as few turns and as little time as possible.
 
-Players flip two cards at a time, trying to find a match. The game tracks the number of turns taken and the time
-elapsed, providing a fun challenge for players to improve their performance with each new game.
+The timer starts on your first click and stops when the last pair is found.
 
 ## Features
 
-- **Start New Game**: Resets the game board and shuffles the cards for a new round of play.
-- **Difficulty Slider**: Adjusts the difficulty level of the game by increasing or decreasing the number of card pairs
-  to match.
-- **Game Statistics**: Displays the number of turns made and the elapsed time to encourage competitive play.
+- Difficulty slider: 4 to 18 pairs
+- Start new game: reshuffles the board at any time
+- Turn counter and timer
+- Responsive layout for desktop, tablet and mobile
 
-## How to Play
+## Project structure
 
-1. The game is ready as soon as you open it.
-1. Click "start new game" unless you wish to reset.
-2. Use the difficulty slider to select your desired level of challenge.
-3. Flip two cards to see if they match. If they do, they will remain face up. If not, remember their positions and try
-   again.
-4. Continue until all pairs are matched.
-5. Aim to complete the game in the fewest turns and shortest time possible.
-6. Reset the game at any point by clicking "start new game".
+```
+index.html      page markup
+css/style.css   layout and animation
+js/script.js    game logic
+img/            card images
+fonts/          page font
+```
 
-Happy matching!
+## Run locally
+
+Clone the repo and open `index.html` in a browser.
