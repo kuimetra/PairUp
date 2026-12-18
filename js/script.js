@@ -11,7 +11,21 @@ function changeMenuVisibility(t) {
     menu.classList.toggle('show_menu');
 }
 
+const preloadedImages = [];
+
+function preloadImages() {
+    const sources = ['img/front_side.jpg', ...range(1, maxAmountOfCards).map(n => `img/${n}.jpg`)];
+    sources.forEach(src => {
+        const img = new Image();
+        img.src = src;
+        img.decode().catch(() => {
+        });
+        preloadedImages.push(img);
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    preloadImages();
     loadCards();
 });
 
@@ -49,10 +63,10 @@ function loadCards() {
         html += `
             <div class="memory_card">
                 <div class="memory_card_front">
-                    <img src="img/front_side.jpg" alt="Front side" width="450" height="600">
+                    <img src="img/front_side.jpg" alt="Front side" width="450" height="600" decoding="sync">
                 </div>
                 <div class="memory_card_back">
-                    <img src="img/${card}.jpg" alt="Back side" width="450" height="600">
+                    <img src="img/${card}.jpg" alt="Back side" width="450" height="600" decoding="sync">
                 </div>
             </div>
         `;
