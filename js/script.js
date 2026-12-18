@@ -140,15 +140,18 @@ function format(milliseconds, scale, modulo) {
 
 const startTimer = () => {
     start = Date.now();
-    timerInterval = setInterval(function () {
-        const milliseconds = Date.now() - start;
-        document.getElementById('time').innerHTML =
-            `${format(milliseconds, 60000, 60)}:${format(milliseconds, 1000, 60)}`;
-    }, 1000);
+    timerInterval = setInterval(updateTime, 1000);
+}
+
+function updateTime() {
+    const milliseconds = Date.now() - start;
+    document.getElementById('time').innerHTML =
+        `${format(milliseconds, 60000, 60)}:${format(milliseconds, 1000, 60)}`;
 }
 
 function stopTimer() {
     clearInterval(timerInterval);
+    updateTime();
 }
 
 function setDefaultValues() {
