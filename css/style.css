@@ -185,6 +185,16 @@ hr {
     color: black;
 }
 
+#turns, #time {
+    min-width: 5ch;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+}
+
+#turns {
+    min-width: 3ch;
+}
+
 label[for="difficultyRange"] {
     margin-right: 15px;
 }
