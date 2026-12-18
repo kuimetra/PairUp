@@ -85,7 +85,7 @@ const flipToFront = e => {
         startTimer();
     }
     if (!isLockedForTurning) {
-        const targetCard = e.target.parentElement.parentElement;
+        const targetCard = e.currentTarget;
         if (targetCard !== firstCard) {
             targetCard.classList.add('is_flipped');
             if (firstCard === undefined) {
