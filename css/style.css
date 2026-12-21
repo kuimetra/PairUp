@@ -230,6 +230,7 @@ label[for="difficultyRange"] {
 
 .memory_cards {
     position: relative;
+    margin: 0 auto;
     display: -webkit-box;
     display: -ms-flexbox;
     display: flex;
@@ -255,6 +256,36 @@ label[for="difficultyRange"] {
     transform-origin: right;
     transition: -webkit-transform 1s;
     transition: transform 1s, -webkit-transform 1s;
+}
+
+/* New game: cards fade in, rise and grow into place. Uses the separate
+   translate/scale properties so it never fights the flip transform. */
+.memory_card {
+    -webkit-animation: deal 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation: deal 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@-webkit-keyframes deal {
+    from {
+        opacity: 0;
+        translate: 0 24px;
+        scale: 0.85;
+    }
+}
+
+@keyframes deal {
+    from {
+        opacity: 0;
+        translate: 0 24px;
+        scale: 0.85;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .memory_card {
+        -webkit-animation: none;
+        animation: none;
+    }
 }
 
 .memory_card.is_flipped {
@@ -294,6 +325,9 @@ label[for="difficultyRange"] {
 }
 
 #copyrights_info {
+    -webkit-column-gap: 20px;
+    -moz-column-gap: 20px;
+    column-gap: 20px;
     display: -webkit-box;
     display: -ms-flexbox;
     display: flex;
@@ -311,6 +345,103 @@ label[for="difficultyRange"] {
 .copyrights {
     font: normal 300 16px/22px Brice, sans-serif;
     color: black;
+    white-space: nowrap;
+}
+
+/* Shown only on devices with a mouse/trackpad (likely a keyboard too),
+   or once any key is pressed (e.g. a tablet with a keyboard attached). */
+.shortcuts {
+    display: none;
+    -ms-flex-wrap: wrap;
+    flex-wrap: wrap;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    align-items: center;
+    gap: 12px 32px;
+    margin-top: 40px;
+    font: normal 300 16px/22px Brice, sans-serif;
+    color: black;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .shortcuts {
+        display: flex;
+    }
+}
+
+.has_keyboard .shortcuts {
+    display: flex;
+}
+
+.shortcuts span {
+    display: -webkit-inline-box;
+    display: -ms-inline-flexbox;
+    display: inline-flex;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.shortcuts kbd {
+    display: -webkit-inline-box;
+    display: -ms-inline-flexbox;
+    display: inline-flex;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    height: 22px;
+    min-width: 22px;
+    padding: 0 5px;
+    margin-right: 3px;
+    border: 1px solid black;
+    border-radius: 5px;
+    font: normal 300 14px/1 Brice, sans-serif;
+    text-align: center;
+}
+
+/* Release: slow, gentle ease-out back to normal. */
+.shortcuts kbd {
+    -webkit-transition: background-color 0.4s, color 0.4s, -webkit-transform 0.4s;
+    transition: background-color 0.4s, color 0.4s, transform 0.4s;
+    -webkit-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Press: quick but eased, slightly shrunk and lowered. */
+.shortcuts kbd.pressed {
+    background-color: black;
+    color: white;
+    -webkit-transform: translateY(1px) scale(0.92);
+    -ms-transform: translateY(1px) scale(0.92);
+    transform: translateY(1px) scale(0.92);
+    -webkit-transition-duration: 0.1s;
+    transition-duration: 0.1s;
+    -webkit-transition-timing-function: ease-out;
+    transition-timing-function: ease-out;
+}
+
+/* Brice has no arrows or minus sign (it shows empty boxes), so these keys use the system font. */
+.shortcuts kbd.symbol {
+    font: 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.shortcuts kbd:last-of-type {
+    margin-right: 6px;
+}
+
+.memory_card:focus {
+    outline: none;
+}
+
+.memory_card:focus-visible .memory_card_front img,
+.memory_card:focus-visible .memory_card_back img {
+    outline: 2px solid black;
+    outline-offset: 3px;
 }
 
 @media (max-width: 1199.98px) {

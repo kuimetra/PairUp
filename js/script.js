@@ -5,6 +5,7 @@ const maxAmountOfCards = 18;
 let firstCard, secondCard, amountOfCards = 6, cardCounter = 0, turnsCounter = 0;
 let isLockedForTurning = false;
 let timerInterval, start, flipBackTimeout;
+let currentCols = 1;
 
 function changeMenuVisibility(t) {
     t.classList.toggle('change');
@@ -63,7 +64,7 @@ function loadCards() {
     let html = '';
     deck.forEach(card => {
         html += `
-            <div class="memory_card">
+            <div class="memory_card" tabindex="0" role="button" aria-label="Card">
                 <div class="memory_card_front">
                     <img src="img/front_side.jpg" alt="Front side" width="450" height="600" decoding="sync">
                 </div>
@@ -78,7 +79,48 @@ function loadCards() {
     memoryCards.forEach(card => {
         card.addEventListener('click', flipToFront);
     });
+    arrangeCards();
+    staggerDeal(memoryCards);
 }
+
+function staggerDeal(cards) {
+    const step = Math.min(50, 700 / cards.length);
+    cards.forEach((card, i) => {
+        card.style.animationDelay = `${Math.round(i * step)}ms`;
+    });
+}
+
+function arrangeCards() {
+    const container = document.querySelector('.memory_cards');
+    const sampleCard = container.querySelector('.memory_card');
+    if (!sampleCard) return;
+
+    const n = container.children.length;
+    const cardW = sampleCard.offsetWidth;
+    const gap = parseFloat(getComputedStyle(container).columnGap) || 0;
+    const availW = document.getElementById('main').clientWidth;
+
+    const fitCols = Math.floor((availW + gap) / (cardW + gap));
+    const limit = Math.max(1, Math.min(fitCols, Math.ceil(n / 2)));
+
+    let cols = limit, fewestEmpty = Infinity;
+    for (let c = limit; c >= Math.max(1, limit - 2); c--) {
+        const empty = Math.ceil(n / c) * c - n;
+        if (empty < fewestEmpty) {
+            fewestEmpty = empty;
+            cols = c;
+        }
+    }
+
+    currentCols = cols;
+    container.style.maxWidth = `${cols * cardW + (cols - 1) * gap}px`;
+}
+
+let resizeFrame;
+window.addEventListener('resize', () => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(arrangeCards);
+});
 
 const flipToFront = e => {
     if (!timerInterval) {
@@ -112,6 +154,8 @@ const checkMatch = () => {
 const removeClickEventListener = () => {
     firstCard.removeEventListener('click', flipToFront);
     secondCard.removeEventListener('click', flipToFront);
+    firstCard.classList.add('is_matched');
+    secondCard.classList.add('is_matched');
     cardCounter++;
     if (cardCounter === amountOfCards) {
         stopTimer();
@@ -159,4 +203,89 @@ function setDefaultValues() {
     document.getElementById('time').innerHTML = '00:00';
     cardCounter = turnsCounter = 0;
     timerInterval = undefined;
+}
+
+// ---- keyboard shortcuts ----
+
+function changeDifficulty(step) {
+    const value = Math.min(+slider.max, Math.max(+slider.min, +slider.value + step * +slider.step));
+    if (value === +slider.value) return;
+    slider.value = value;
+    amountOfCards = value;
+    loadCards();
+}
+
+function moveFocus(dx, dy) {
+    const cards = [...document.querySelectorAll('.memory_card')];
+    const current = cards.indexOf(document.activeElement);
+    if (current === -1) {
+        cards[0]?.focus();
+        return;
+    }
+    const next = current + dx + dy * currentCols;
+    if (next >= 0 && next < cards.length) {
+        cards[next].focus();
+    }
+}
+
+document.addEventListener('keydown', e => {
+    document.body.classList.add('has_keyboard');
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // Let the slider keep its own arrow-key behaviour.
+    if (e.target === slider && e.key.startsWith('Arrow')) return;
+
+    const card = e.target.closest?.('.memory_card');
+    switch (e.key) {
+        case 'n':
+        case 'N':
+            loadCards();
+            break;
+        case '+':
+        case '=':
+            changeDifficulty(1);
+            break;
+        case '-':
+        case '_':
+            changeDifficulty(-1);
+            break;
+        case 'm':
+        case 'M':
+            changeMenuVisibility(document.getElementById('menu_logo'));
+            break;
+        case 'ArrowLeft':
+            moveFocus(-1, 0);
+            break;
+        case 'ArrowRight':
+            moveFocus(1, 0);
+            break;
+        case 'ArrowUp':
+            moveFocus(0, -1);
+            break;
+        case 'ArrowDown':
+            moveFocus(0, 1);
+            break;
+        case 'Enter':
+        case ' ':
+            if (!card) return;
+            if (!card.classList.contains('is_matched')) {
+                flipToFront({currentTarget: card});
+            }
+            break;
+        default:
+            return;
+    }
+    e.preventDefault();
+    pressKeyHint(e.key);
+});
+
+const keyAliases = {'=': '+', '_': '-', ' ': 'Enter'};
+const pressTimers = new Map();
+
+function pressKeyHint(key) {
+    const name = keyAliases[key] || (key.length === 1 ? key.toLowerCase() : key);
+    const hint = document.querySelector(`.shortcuts kbd[data-key="${name}"]`);
+    if (!hint) return;
+    hint.classList.add('pressed');
+    clearTimeout(pressTimers.get(hint));
+    pressTimers.set(hint, setTimeout(() => hint.classList.remove('pressed'), 200));
 }
